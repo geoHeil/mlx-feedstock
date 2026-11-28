@@ -19,6 +19,7 @@ source:
   patches:
     - 0001-Gate-each-SDK-feature-on-the-SDK-that-supplies-its-h.patch
     - 0002-Never-JIT-for-a-newer-Metal-version-than-the-build-t.patch
+    - 0003-Raise-the-NAX-deployment-target-floor.patch
 
 build:
   # osx-arm64 is built once per macOS SDK tier (see conda_build_config.yaml).
