@@ -17,6 +17,7 @@ source:
   # and the Metal-only backend, which is compiled out everywhere but macOS, so
   # it needs no platform selector to be safe.
   patches:
+    - 0001-Gate-each-SDK-feature-on-the-SDK-that-supplies-its-h.patch
     - 0002-Never-JIT-for-a-newer-Metal-version-than-the-build-t.patch
 
 build:
@@ -72,6 +73,9 @@ requirements:
         - liblapacke
   run:
     - python
+    # Stopgap until MLX ships the upstream deployment-target fix.
+    - if: osx and arm64
+      then: __osx >=26.2
 
 tests:
   - python:
@@ -113,6 +117,7 @@ about:
   homepage: https://github.com/ml-explore/mlx
   repository: https://ml-explore.github.io/mlx/build/html/index.html
   documentation: https://github.com/ml-explore/mlx
+  # Long-term upstream fix: https://github.com/ml-explore/mlx/pull/3622
 
 extra:
   recipe-maintainers:
