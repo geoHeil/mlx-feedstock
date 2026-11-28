@@ -1,6 +1,10 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 Subject: [PATCH] Lower NAX build floor for feedstock stopgap
 
+---
+ mlx/backend/metal/kernels/CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
 @@ -169,7 +169,7 @@
    # sysroot: MetalPerformancePrimitives comes from the former.
    if(MLX_METAL_VERSION GREATER_EQUAL 400
