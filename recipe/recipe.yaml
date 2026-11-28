@@ -73,9 +73,6 @@ requirements:
         - liblapacke
   run:
     - python
-    # Stopgap until MLX ships the upstream deployment-target fix.
-    - if: osx and arm64
-      then: __osx >=26.2
 
 tests:
   - python:
