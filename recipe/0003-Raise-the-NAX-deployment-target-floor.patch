@@ -1,21 +1,19 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: conda-forge <noreply@conda-forge.org>
-Subject: [PATCH] Raise the NAX deployment-target floor
-
-Keep NAX kernels limited to the deployment target required by
-MetalPerformancePrimitives. This is the feedstock stopgap until the upstream
-26.2 deployment-target fix is available in the package build.
-
----
- mlx/backend/metal/kernels/CMakeLists.txt | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/mlx/backend/metal/kernels/CMakeLists.txt b/mlx/backend/metal/kernels/CMakeLists.txt
-index 0000000..0000000 100644
+index 355c763..2ada09f 100644
 --- a/mlx/backend/metal/kernels/CMakeLists.txt
 +++ b/mlx/backend/metal/kernels/CMakeLists.txt
-@@ -167,7 +167,7 @@ if(NOT MLX_METAL_JIT)
+@@ -164,9 +164,12 @@ if(NOT MLX_METAL_JIT)
+   build_kernel(gemv_masked steel/utils.h)
+   build_kernel(steel/attn/kernels/steel_attention ${STEEL_ATTN_HEADERS})
+ 
++  # Gate on MLX_METAL_SDK_VERSION, the SDK `xcrun metal` compiles these shaders
++  # against, rather than on MACOS_SDK_VERSION, which describes the C/C++
++  # sysroot: MetalPerformancePrimitives comes from the former.
    if(MLX_METAL_VERSION GREATER_EQUAL 400
-      AND MLX_METAL_SDK_VERSION VERSION_GREATER_EQUAL 26.2
+-     AND MACOS_SDK_VERSION VERSION_GREATER_EQUAL 26.2
 -     AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_GREATER_EQUAL 26.2)
++     AND MLX_METAL_SDK_VERSION VERSION_GREATER_EQUAL 26.2
 +     AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_GREATER_EQUAL 26.0)
+ 
+     build_kernel(steel/gemm/kernels/steel_gemm_fused_nax ${STEEL_NAX_HEADERS})
+     build_kernel(steel/gemm/kernels/steel_gemm_gather_nax ${STEEL_NAX_HEADERS})
