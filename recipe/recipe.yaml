@@ -13,13 +13,12 @@ source:
   # There are no sources on PyPI
   url: https://github.com/ml-explore/mlx/archive/v${{ version }}.tar.gz
   sha256: 0276db8d7bf1af8db6d4ae25c7c550abea4d5b3b6a16207610a5d4a0c19fe1a0
-  # Applied unconditionally: it touches only code inside `if(MLX_BUILD_METAL)`
+  # Applied unconditionally: both touch only code inside `if(MLX_BUILD_METAL)`
   # and the Metal-only backend, which is compiled out everywhere but macOS, so
-  # it needs no platform selector to be safe.
+  # neither needs a platform selector to be safe.
   patches:
     - 0001-Gate-each-SDK-feature-on-the-SDK-that-supplies-its-h.patch
     - 0002-Never-JIT-for-a-newer-Metal-version-than-the-build-t.patch
-    - 0003-Raise-the-NAX-deployment-target-floor.patch
 
 build:
   # osx-arm64 is built once per macOS SDK tier (see conda_build_config.yaml).
@@ -74,6 +73,13 @@ requirements:
         - liblapacke
   run:
     - python
+    # build.sh targets 26.2 until osx-sysroot-feedstock#16 supplies that stdlib.
+    - if: osx and arm64 and c_stdlib_version == "26.0"
+      then: __osx >=26.2
+  ignore_run_exports:
+    from_package:
+      - if: osx and arm64 and c_stdlib_version == "26.0"
+        then: macosx_deployment_target_osx-arm64
 
 tests:
   - python:
@@ -102,7 +108,7 @@ tests:
           - unset MACOSX_DEPLOYMENT_TARGET CMAKE_GENERATOR
           - python run_tests.py python/tests
       # the macOS 26 tier exists to ship the NAX (Metal 4) kernels
-      - if: osx and arm64 and c_stdlib_version == "26.2"
+      - if: osx and arm64 and c_stdlib_version == "26.0"
         then:
           - grep -q steel_gemm_fused_nax $PREFIX/lib/mlx.metallib
 
@@ -115,7 +121,6 @@ about:
   homepage: https://github.com/ml-explore/mlx
   repository: https://ml-explore.github.io/mlx/build/html/index.html
   documentation: https://github.com/ml-explore/mlx
-  # Long-term upstream fix: https://github.com/ml-explore/mlx/pull/3622
 
 extra:
   recipe-maintainers:
